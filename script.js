@@ -1,8 +1,8 @@
-
 $(document).ready(function () {
 
-
-
+    // =========================================
+    // 1. UNIT CONVERSION
+    // =========================================
 
     const units = {
         "Square Meter": 10000,
@@ -12,70 +12,31 @@ $(document).ready(function () {
         "Hectare": 1
     };
 
-
-
-
     function getUnitOptions() {
-
         let options = "";
 
         $.each(units, function (unitName) {
-
-            options += `
-                <option value="${unitName}">
-                    ${unitName}
-                </option>
-            `;
-
+            options += `<option value="${unitName}">${unitName}</option>`;
         });
 
         return options;
     }
 
-
-    $(".unit-select, .construction-unit-select")
-        .html(getUnitOptions());
-
-
-
+    $(".unit-select").html(getUnitOptions());
 
     function convertToSqFt(area, unitName) {
+        if (!unitName || !units[unitName]) return 0;
 
-        if (!unitName || !units[unitName]) {
-            return 0;
-        }
-
-        let squareFeetValue = units["Square Feet"];
-
-        let selectedUnitValue = units[unitName];
-
-        let conversionFactor =
-            squareFeetValue / selectedUnitValue;
-
-        return area * conversionFactor;
+        return area * (units["Square Feet"] / units[unitName]);
     }
-
-
-
 
     function convertRateToSqFt(rate, unitName) {
+        if (!unitName || !units[unitName]) return 0;
 
-        if (!unitName || !units[unitName]) {
-            return 0;
-        }
-
-        let selectedUnitValue = units[unitName];
-
-        let squareFeetValue = units["Square Feet"];
-
-        return rate * selectedUnitValue / squareFeetValue;
+        return rate * (units[unitName] / units["Square Feet"]);
     }
 
-
-
-
     function formatNumber(value) {
-
         return value.toLocaleString("en-IN", {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
@@ -83,521 +44,493 @@ $(document).ready(function () {
     }
 
 
-    function formatRate(value) {
+    // =========================================
+    // 2. LAND CALCULATOR
+    // =========================================
 
-        return value.toLocaleString("en-IN", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 6
-        });
-    }
-
-
-
-
-
-    let areas = {
+    let landAreas = {
         docGross: 0,
         docNet: 0,
         visitNet: 0
     };
 
-
     function calculateDocumentGross() {
-
         let area = parseFloat($("#docGross").val()) || 0;
-
         let unit = $("#docGrossUnit").val();
 
-        areas.docGross = convertToSqFt(area, unit);
+        landAreas.docGross = convertToSqFt(area, unit);
 
-        $("#docGrossResult").text(
-            formatNumber(areas.docGross)
-        );
+        $("#docGrossResult").text(formatNumber(landAreas.docGross));
+        calculateLandValuation();
     }
-
 
     function calculateDocumentNet() {
-
         let area = parseFloat($("#docNet").val()) || 0;
-
         let unit = $("#docNetUnit").val();
 
-        areas.docNet = convertToSqFt(area, unit);
+        landAreas.docNet = convertToSqFt(area, unit);
 
-        $("#docNetResult").text(
-            formatNumber(areas.docNet)
-        );
+        $("#docNetResult").text(formatNumber(landAreas.docNet));
+        calculateLandValuation();
     }
-
 
     function calculateVisitNet() {
-
         let area = parseFloat($("#visitNet").val()) || 0;
-
         let unit = $("#visitNetUnit").val();
 
-        areas.visitNet = convertToSqFt(area, unit);
+        landAreas.visitNet = convertToSqFt(area, unit);
 
-        $("#visitNetResult").text(
-            formatNumber(areas.visitNet)
-        );
+        $("#visitNetResult").text(formatNumber(landAreas.visitNet));
+        calculateLandValuation();
     }
-
 
     function calculateEnquiryRate() {
-
-        let enquiryRate =
-            parseFloat($("#enquiryRateInput").val()) || 0;
-
+        let rate = parseFloat($("#enquiryRateInput").val()) || 0;
         let unit = $("#enquiryRateUnit").val();
 
-        let convertedRate =
-            convertRateToSqFt(enquiryRate, unit);
+        let convertedRate = convertRateToSqFt(rate, unit);
 
-        $("#convertedEnquiryRate").text(
-            formatRate(convertedRate)
-        );
+        $("#convertedEnquiryRate").text(formatNumber(convertedRate));
 
+        $("#rate").val(convertedRate > 0 ? convertedRate : "");
 
-        $("#rate").val(
-            convertedRate > 0 ? convertedRate : ""
-        );
-
-        calculateFinalValuation();
+        calculateLandValuation();
     }
 
-
-    function calculateFinalValuation() {
-
+    function calculateLandValuation() {
         let selectedArea = $("#selectedArea").val();
-
         let rate = parseFloat($("#rate").val()) || 0;
 
-        let area = selectedArea
-            ? areas[selectedArea] || 0
-            : 0;
+        let area = selectedArea ? landAreas[selectedArea] || 0 : 0;
 
-        let finalAmount = area * rate;
+        let amount = area * rate;
 
-        $("#selectedAreaResult").text(
-            formatNumber(area)
-        );
-
-        $("#displayRate").text(
-            formatNumber(rate)
-        );
-
-        $("#finalValuation").text(
-            formatNumber(finalAmount)
-        );
-
-        calculateResidentialTotal();
+        $("#selectedAreaResult").text(formatNumber(area));
+        $("#displayRate").text(formatNumber(rate));
+        $("#finalValuation").text(formatNumber(amount));
     }
 
 
-    function calculateAllAreas() {
-
-        calculateDocumentGross();
-
-        calculateDocumentNet();
-
-        calculateVisitNet();
-
-        calculateFinalValuation();
-    }
-
-
-
-
+    // =========================================
+    // 3. PROPERTY TYPE
+    // =========================================
 
     $("#propertyType").on("change", function () {
 
         let propertyType = $(this).val();
 
         if (propertyType === "residential") {
-
+            $("#landCalculatorSection").hide();
             $("#residentialSection").show();
-
         } else {
-
+            $("#landCalculatorSection").show();
             $("#residentialSection").hide();
-
         }
 
-        calculateResidentialTotal();
     });
 
 
+    // =========================================
+    // 4. CONSTRUCTION MULTIPLIERS
+    // =========================================
 
-
-    function getAreaMultiplier(areaType) {
-
+    function getMultiplier(areaType) {
 
         if (areaType === "carpet") {
             return 1;
         }
 
-
         if (areaType === "builtup") {
-
-            let value = parseFloat($("#builtupMultiplier").val());
-
-            return Number.isFinite(value) && value > 0 ? value : 1.2;
+            return parseFloat($("#builtupMultiplier").val()) || 1.2;
         }
 
-
         if (areaType === "superbuiltup") {
-
-            let value = parseFloat($("#superbuiltupMultiplier").val());
-
-            return Number.isFinite(value) && value > 0 ? value : 1.5;
+            return parseFloat($("#superbuiltupMultiplier").val()) || 1.5;
         }
 
         return 1;
     }
 
 
+    // =========================================
+    // 5. AREA BREAKDOWN
+    // =========================================
+
     function calculateAreaBreakdown(area, areaType) {
 
-        let selectedMultiplier = getAreaMultiplier(areaType);
+        let enteredMultiplier = getMultiplier(areaType);
 
-        if (selectedMultiplier <= 0) {
+        let ca = enteredMultiplier > 0
+            ? area / enteredMultiplier
+            : 0;
 
-            return {
-                carpet: 0,
-                builtup: 0,
-                superbuiltup: 0
-            };
-        }
+        let bua = ca * getMultiplier("builtup");
 
-
-        let ca = area / selectedMultiplier;
+        let sbua = ca * getMultiplier("superbuiltup");
 
         return {
-
-            carpet: ca,
-
-            builtup: ca * getAreaMultiplier("builtup"),
-
-            superbuiltup: ca * getAreaMultiplier("superbuiltup")
-
+            ca: ca,
+            bua: bua,
+            sbua: sbua
         };
     }
 
 
-
-
-    let constructionDocumentArea = 0;
-
+    // =========================================
+    // 6. DOCUMENTED AREA
+    // =========================================
 
     let documentAreas = {
-
         docCA: 0,
-
         docBUA: 0,
-
         docSBUA: 0
-
     };
 
+    function calculateDocumentedArea() {
 
-    function calculateConstructionDocumentArea() {
-
-        let area = parseFloat($("#constructionDocArea").val()) || 0;
+        let enteredArea =
+            parseFloat($("#constructionDocArea").val()) || 0;
 
         let unit = $("#constructionDocUnit").val();
 
         let areaType = $("#constructionDocType").val();
 
+        let areaInSqFt = convertToSqFt(enteredArea, unit);
 
-        let convertedArea = convertToSqFt(area, unit);
+        let result = calculateAreaBreakdown(areaInSqFt, areaType);
 
+        documentAreas.docCA = result.ca;
+        documentAreas.docBUA = result.bua;
+        documentAreas.docSBUA = result.sbua;
 
-        let result = calculateAreaBreakdown(convertedArea, areaType);
+        $("#docCAResult").text(formatNumber(result.ca));
+        $("#docBUAResult").text(formatNumber(result.bua));
+        $("#docSBUAResult").text(formatNumber(result.sbua));
 
-
-        documentAreas.docCA = result.carpet;
-
-        documentAreas.docBUA = result.builtup;
-
-        documentAreas.docSBUA = result.superbuiltup;
-
-
-        $("#docCAResult").text(
-            formatNumber(result.carpet)
-        );
-
-
-        $("#docBUAResult").text(
-            formatNumber(result.builtup)
-        );
-
-
-        $("#docSBUAResult").text(
-            formatNumber(result.superbuiltup)
-        );
-
-
-        constructionDocumentArea = result[areaType] || 0;
-
-        $("#constructionDocResult").text(
-            formatNumber(constructionDocumentArea)
-        );
-
-
-        calculateConstructionValuation();
+        calculateConstructionCost();
+        calculateInquiry();
     }
 
 
-
-
-    let constructionVisitedArea = 0;
-
+    // =========================================
+    // 7. VISITED AREA
+    // =========================================
 
     let visitedAreas = {
-
         visitCA: 0,
-
         visitBUA: 0,
-
         visitSBUA: 0
-
     };
 
+    function calculateVisitedArea() {
 
-    function calculateConstructionVisitedArea() {
-
-        let area = parseFloat($("#constructionVisitArea").val()) || 0;
+        let enteredArea =
+            parseFloat($("#constructionVisitArea").val()) || 0;
 
         let areaType = $("#constructionVisitType").val();
 
+        let result = calculateAreaBreakdown(enteredArea, areaType);
 
-        let result = calculateAreaBreakdown(area, areaType);
+        visitedAreas.visitCA = result.ca;
+        visitedAreas.visitBUA = result.bua;
+        visitedAreas.visitSBUA = result.sbua;
 
+        $("#visitCAResult").text(formatNumber(result.ca));
+        $("#visitBUAResult").text(formatNumber(result.bua));
+        $("#visitSBUAResult").text(formatNumber(result.sbua));
 
-        visitedAreas.visitCA = result.carpet;
-
-        visitedAreas.visitBUA = result.builtup;
-
-        visitedAreas.visitSBUA = result.superbuiltup;
-
-
-        $("#visitCAResult").text(
-            formatNumber(result.carpet)
-        );
-
-
-        $("#visitBUAResult").text(
-            formatNumber(result.builtup)
-        );
-
-
-        $("#visitSBUAResult").text(
-            formatNumber(result.superbuiltup)
-        );
-
-
-        constructionVisitedArea = result[areaType] || 0;
-
-        $("#constructionVisitResult").text(
-            formatNumber(constructionVisitedArea)
-        );
-
-
-        calculateConstructionValuation();
+        calculateConstructionCost();
+        calculateInquiry();
     }
 
 
+    // =========================================
+    // 8. GET SELECTED AREA
+    // =========================================
+
+    function getSelectedResidentialArea(selectedArea) {
+
+        if (documentAreas[selectedArea] !== undefined) {
+            return documentAreas[selectedArea];
+        }
+
+        if (visitedAreas[selectedArea] !== undefined) {
+            return visitedAreas[selectedArea];
+        }
+
+        return 0;
+    }
 
 
-    function calculateConstructionValuation() {
+    // =========================================
+    // 9. CONSTRUCTION COST
+    // =========================================
+
+    function calculateConstructionCost() {
 
         let selectedArea = $("#constructionSelectedArea").val();
 
         let rate = parseFloat($("#constructionRate").val()) || 0;
 
-        let area = 0;
+        let area = getSelectedResidentialArea(selectedArea);
 
+        let constructionCost = area * rate;
 
-        if (documentAreas[selectedArea] !== undefined) {
+        $("#constructionSelectedResult").text(formatNumber(area));
 
-            area = documentAreas[selectedArea];
+        $("#constructionDisplayRate").text(formatNumber(rate));
 
-        }
+        $("#constructionValuation").text(formatNumber(constructionCost));
 
-
-        else if (visitedAreas[selectedArea] !== undefined) {
-
-            area = visitedAreas[selectedArea];
-
-        }
-
-
-        let amount = area * rate;
-
-
-        $("#constructionSelectedResult").text(
-            formatNumber(area)
-        );
-
-        $("#constructionDisplayRate").text(
-            formatNumber(rate)
-        );
-
-        $("#constructionValuation").text(
-            formatNumber(amount)
-        );
-
-
-        calculateResidentialTotal();
+        calculateInquiry();
     }
 
 
+    // =========================================
+    // 10. INQUIRY OPTION 1
+    // =========================================
 
-
-    function calculateResidentialTotal() {
-
-
-        let landValue =
-            parseFloat(
-                ($("#finalValuation").text() || "0")
-                    .replace(/,/g, "")
-            ) || 0;
-
+    function calculateInquiryOption1() {
 
         let constructionValue =
-            parseFloat(
-                ($("#constructionValuation").text() || "0")
-                    .replace(/,/g, "")
-            ) || 0;
+            parseFloat($("#constructionValuation").text().replace(/,/g, "")) || 0;
 
+        let unitValue =
+            parseFloat($("#unitValue").val()) || 0;
+
+        // Land Rate Amount = Construction Valuation - Unit Value
+
+        let landAmount = unitValue - constructionValue;
+
+        $("#inquiryConstructionValue").text(formatNumber(constructionValue));
+
+        $("#inquiryUnitValue").text(formatNumber(unitValue));
+
+        $("#inquiryLandAmount").text(formatNumber(landAmount));
+
+        return landAmount;
+    }
+
+
+    // =========================================
+    // 11. INQUIRY OPTION 2
+    // =========================================
+
+    function calculateInquiryOption2() {
+
+        let landRate =
+            parseFloat($("#residentialLandRate").val()) || 0;
+
+        let selectedArea =
+            $("#residentialSelectedArea").val();
+
+        let area = getSelectedResidentialArea(selectedArea);
+
+        // Land Value = Selected Area × Land Rate
+
+        let landValue = area * landRate;
+
+        $("#inquirySelectedArea").text(formatNumber(area));
+
+        $("#inquiryLandRate").text(formatNumber(landRate));
+
+        $("#inquiryLandValue").text(formatNumber(landValue));
+
+        return landValue;
+    }
+
+
+    // =========================================
+    // 12. CALCULATE INQUIRY
+    // =========================================
+
+    function calculateInquiry() {
+
+        let option1Value = calculateInquiryOption1();
+
+        let option2Value = calculateInquiryOption2();
+
+        let selectedOption = $("#inquiryOption").val();
+
+        let selectedValue = 0;
+
+        if (selectedOption === "option1") {
+            selectedValue = option1Value;
+        }
+
+        else if (selectedOption === "option2") {
+            selectedValue = option2Value;
+        }
+
+        $("#selectedInquiryValue").text(formatNumber(selectedValue));
+
+        calculateFinalResidentialValuation();
+    }
+
+
+    // =========================================
+    // 13. INQUIRY DROPDOWN
+    // =========================================
+
+    $("#inquiryOption").on("change", function () {
+
+        let selectedOption = $(this).val();
+
+        // Hide both options first
+
+        $("#inquiryOption1").hide();
+        $("#inquiryOption2").hide();
+
+        // Display selected option
+
+        if (selectedOption === "option1") {
+            $("#inquiryOption1").show();
+        }
+
+        else if (selectedOption === "option2") {
+            $("#inquiryOption2").show();
+        }
+
+        calculateInquiry();
+    });
+
+
+    // =========================================
+    // 14. FINAL RESIDENTIAL VALUATION
+    // =========================================
+
+    function calculateFinalResidentialValuation() {
+
+        let constructionCost =
+            parseFloat($("#constructionValuation").text().replace(/,/g, "")) || 0;
+
+        let inquiryValue =
+            parseFloat($("#selectedInquiryValue").text().replace(/,/g, "")) || 0;
 
         let amenities =
             parseFloat($("#amenitiesAmount").val()) || 0;
 
+        // Final = Construction + Selected Inquiry Value + Amenities
 
-        $("#residentialLandValue").text(
-            formatNumber(landValue)
-        );
+        let total = constructionCost + inquiryValue + amenities;
 
-        $("#residentialConstructionValue").text(
-            formatNumber(constructionValue)
-        );
+        $("#finalConstructionValue").text(formatNumber(constructionCost));
 
-        $("#residentialAmenitiesValue").text(
-            formatNumber(amenities)
-        );
+        $("#finalInquiryValue").text(formatNumber(inquiryValue));
 
+        $("#finalAmenitiesValue").text(formatNumber(amenities));
 
-        let total =
-            landValue + constructionValue + amenities;
-
-        $("#totalResidentialValuation").text(
-            formatNumber(total)
-        );
+        $("#totalResidentialValuation").text(formatNumber(total));
     }
 
 
+    // =========================================
+    // 15. LAND CALCULATOR EVENTS
+    // =========================================
+
+    $("#docGross, #docGrossUnit").on("input change", calculateDocumentGross);
+
+    $("#docNet, #docNetUnit").on("input change", calculateDocumentNet);
+
+    $("#visitNet, #visitNetUnit").on("input change", calculateVisitNet);
+
+    $("#enquiryRateInput, #enquiryRateUnit").on("input change", calculateEnquiryRate);
+
+    $("#rate").on("input change", calculateLandValuation);
+
+    $("#selectedArea").on("change", calculateLandValuation);
 
 
+    // =========================================
+    // 16. RESIDENTIAL AREA EVENTS
+    // =========================================
+
+    $("#constructionDocArea, #constructionDocUnit, #constructionDocType")
+        .on("input change", calculateDocumentedArea);
+
+    $("#constructionVisitArea, #constructionVisitType")
+        .on("input change", calculateVisitedArea);
+
+
+    // Multipliers
+
+    $("#builtupMultiplier, #superbuiltupMultiplier")
+        .on("input change", function () {
+
+            calculateDocumentedArea();
+
+            calculateVisitedArea();
+
+        });
+
+
+    // =========================================
+    // 17. CONSTRUCTION COST EVENTS
+    // =========================================
+
+    $("#constructionRate, #constructionSelectedArea")
+        .on("input change", calculateConstructionCost);
+
+
+    // =========================================
+    // 18. INQUIRY EVENTS
+    // =========================================
+
+    $("#unitValue").on("input change", calculateInquiry);
+
+    $("#residentialLandRate, #residentialSelectedArea")
+        .on("input change", calculateInquiry);
+
+
+    // =========================================
+    // 19. AMENITIES EVENTS
+    // =========================================
+
+    $("#amenitiesAmount").on(
+        "input change",
+        calculateFinalResidentialValuation
+    );
+
+
+    // =========================================
+    // 20. PREVENT NEGATIVE INPUT
+    // =========================================
 
     $("input[type='number']").on("input", function () {
 
         let value = $(this).val();
 
         if (value !== "" && Number(value) < 0) {
-
             $(this).val("");
-
             $(this).trigger("change");
         }
+
     });
 
 
+    // =========================================
+    // 21. INITIAL CALCULATIONS
+    // =========================================
 
-
-
-    $("#docGross, #docGrossUnit, #docNet, #docNetUnit, #visitNet, #visitNetUnit")
-        .on("input change", function () {
-
-            calculateAllAreas();
-        });
-
-
-    $("#enquiryRateInput, #enquiryRateUnit")
-        .on("input change", function () {
-
-            calculateEnquiryRate();
-        });
-
-
-    $("#rate").on("input change", function () {
-
-        calculateFinalValuation();
-    });
-
-
-    $("#selectedArea").on("change", function () {
-
-        calculateFinalValuation();
-    });
-
-
-
-
-
-    $("#constructionDocArea, #constructionDocUnit, #constructionDocType")
-        .on("input change", function () {
-
-            calculateConstructionDocumentArea();
-        });
-
-
-    $("#constructionVisitArea, #constructionVisitType")
-        .on("input change", function () {
-
-            calculateConstructionVisitedArea();
-        });
-
-
-
-    $("#builtupMultiplier, #superbuiltupMultiplier")
-        .on("input change", function () {
-
-            calculateConstructionDocumentArea();
-
-            calculateConstructionVisitedArea();
-        });
-
-
-    $("#constructionRate, #constructionSelectedArea")
-        .on("input change", function () {
-
-            calculateConstructionValuation();
-        });
-
-
-    $("#amenitiesAmount").on("input change", function () {
-
-        calculateResidentialTotal();
-    });
-
-
-
-
-    calculateAllAreas();
+    calculateDocumentGross();
+    calculateDocumentNet();
+    calculateVisitNet();
 
     calculateEnquiryRate();
 
-    calculateConstructionDocumentArea();
+    calculateDocumentedArea();
+    calculateVisitedArea();
 
-    calculateConstructionVisitedArea();
+    calculateConstructionCost();
 
-    calculateConstructionValuation();
+    calculateInquiry();
 
-    calculateResidentialTotal();
+    calculateFinalResidentialValuation();
 
+    // Initially no Inquiry option is selected
+    $("#inquiryOption").val("").trigger("change");
 
-    $("#residentialSection").hide();
+    // Default property type
+    $("#propertyType").val("land").trigger("change");
 
 });
