@@ -61,6 +61,7 @@ $(document).ready(function () {
         landAreas.docGross = convertToSqFt(area, unit);
 
         $("#docGrossResult").text(formatNumber(landAreas.docGross));
+
         calculateLandValuation();
     }
 
@@ -71,6 +72,7 @@ $(document).ready(function () {
         landAreas.docNet = convertToSqFt(area, unit);
 
         $("#docNetResult").text(formatNumber(landAreas.docNet));
+
         calculateLandValuation();
     }
 
@@ -81,6 +83,7 @@ $(document).ready(function () {
         landAreas.visitNet = convertToSqFt(area, unit);
 
         $("#visitNetResult").text(formatNumber(landAreas.visitNet));
+
         calculateLandValuation();
     }
 
@@ -119,19 +122,25 @@ $(document).ready(function () {
 
         let propertyType = $(this).val();
 
-        if (propertyType === "residential") {
-            $("#landCalculatorSection").hide();
-            $("#residentialSection").show();
-        } else {
+        $("#landCalculatorSection").hide();
+        $("#residentialSection").hide();
+        $("#officeSection").hide();
+
+        if (propertyType === "land") {
             $("#landCalculatorSection").show();
-            $("#residentialSection").hide();
+        }
+        else if (propertyType === "residential") {
+            $("#residentialSection").show();
+        }
+        else if (propertyType === "office") {
+            $("#officeSection").show();
         }
 
     });
 
 
     // =========================================
-    // 4. CONSTRUCTION MULTIPLIERS
+    // 4. RESIDENTIAL MULTIPLIERS
     // =========================================
 
     function getMultiplier(areaType) {
@@ -153,7 +162,7 @@ $(document).ready(function () {
 
 
     // =========================================
-    // 5. AREA BREAKDOWN
+    // 5. RESIDENTIAL AREA BREAKDOWN
     // =========================================
 
     function calculateAreaBreakdown(area, areaType) {
@@ -177,7 +186,7 @@ $(document).ready(function () {
 
 
     // =========================================
-    // 6. DOCUMENTED AREA
+    // 6. RESIDENTIAL DOCUMENTED AREA
     // =========================================
 
     let documentAreas = {
@@ -213,7 +222,7 @@ $(document).ready(function () {
 
 
     // =========================================
-    // 7. VISITED AREA
+    // 7. RESIDENTIAL VISITED AREA
     // =========================================
 
     let visitedAreas = {
@@ -245,7 +254,7 @@ $(document).ready(function () {
 
 
     // =========================================
-    // 8. GET SELECTED AREA
+    // 8. GET SELECTED RESIDENTIAL AREA
     // =========================================
 
     function getSelectedResidentialArea(selectedArea) {
@@ -263,7 +272,7 @@ $(document).ready(function () {
 
 
     // =========================================
-    // 9. CONSTRUCTION COST
+    // 9. RESIDENTIAL CONSTRUCTION COST
     // =========================================
 
     function calculateConstructionCost() {
@@ -287,7 +296,7 @@ $(document).ready(function () {
 
 
     // =========================================
-    // 10. INQUIRY OPTION 1
+    // 10. RESIDENTIAL INQUIRY OPTION 1
     // =========================================
 
     function calculateInquiryOption1() {
@@ -298,7 +307,7 @@ $(document).ready(function () {
         let unitValue =
             parseFloat($("#unitValue").val()) || 0;
 
-        // Land Rate Amount = Construction Valuation - Unit Value
+        // Land Rate Amount = Unit Value - Construction Valuation
 
         let landAmount = unitValue - constructionValue;
 
@@ -313,7 +322,7 @@ $(document).ready(function () {
 
 
     // =========================================
-    // 11. INQUIRY OPTION 2
+    // 11. RESIDENTIAL INQUIRY OPTION 2
     // =========================================
 
     function calculateInquiryOption2() {
@@ -326,7 +335,7 @@ $(document).ready(function () {
 
         let area = getSelectedResidentialArea(selectedArea);
 
-        // Land Value = Selected Area × Land Rate
+        // Land Value = Selected Area * Land Rate
 
         let landValue = area * landRate;
 
@@ -341,7 +350,7 @@ $(document).ready(function () {
 
 
     // =========================================
-    // 12. CALCULATE INQUIRY
+    // 12. CALCULATE RESIDENTIAL INQUIRY
     // =========================================
 
     function calculateInquiry() {
@@ -357,7 +366,6 @@ $(document).ready(function () {
         if (selectedOption === "option1") {
             selectedValue = option1Value;
         }
-
         else if (selectedOption === "option2") {
             selectedValue = option2Value;
         }
@@ -369,24 +377,19 @@ $(document).ready(function () {
 
 
     // =========================================
-    // 13. INQUIRY DROPDOWN
+    // 13. RESIDENTIAL INQUIRY DROPDOWN
     // =========================================
 
     $("#inquiryOption").on("change", function () {
 
         let selectedOption = $(this).val();
 
-        // Hide both options first
-
         $("#inquiryOption1").hide();
         $("#inquiryOption2").hide();
-
-        // Display selected option
 
         if (selectedOption === "option1") {
             $("#inquiryOption1").show();
         }
-
         else if (selectedOption === "option2") {
             $("#inquiryOption2").show();
         }
@@ -410,7 +413,7 @@ $(document).ready(function () {
         let amenities =
             parseFloat($("#amenitiesAmount").val()) || 0;
 
-        // Final = Construction + Selected Inquiry Value + Amenities
+        // Final = Construction + Inquiry Value + Amenities
 
         let total = constructionCost + inquiryValue + amenities;
 
@@ -451,9 +454,6 @@ $(document).ready(function () {
     $("#constructionVisitArea, #constructionVisitType")
         .on("input change", calculateVisitedArea);
 
-
-    // Multipliers
-
     $("#builtupMultiplier, #superbuiltupMultiplier")
         .on("input change", function () {
 
@@ -465,7 +465,7 @@ $(document).ready(function () {
 
 
     // =========================================
-    // 17. CONSTRUCTION COST EVENTS
+    // 17. RESIDENTIAL CONSTRUCTION COST EVENTS
     // =========================================
 
     $("#constructionRate, #constructionSelectedArea")
@@ -473,7 +473,7 @@ $(document).ready(function () {
 
 
     // =========================================
-    // 18. INQUIRY EVENTS
+    // 18. RESIDENTIAL INQUIRY EVENTS
     // =========================================
 
     $("#unitValue").on("input change", calculateInquiry);
@@ -483,7 +483,7 @@ $(document).ready(function () {
 
 
     // =========================================
-    // 19. AMENITIES EVENTS
+    // 19. RESIDENTIAL AMENITIES EVENTS
     // =========================================
 
     $("#amenitiesAmount").on(
@@ -493,19 +493,109 @@ $(document).ready(function () {
 
 
     // =========================================
-    // 20. PREVENT NEGATIVE INPUT
+    // 20. OFFICE CALCULATOR - SECTIONS 1, 2 AND 3
     // =========================================
 
-    $("input[type='number']").on("input", function () {
+    let officeDocumentAreas = {
+        docCA: 0,
+        docBUA: 0,
+        docSBUA: 0
+    };
 
-        let value = $(this).val();
+    let officeVisitedAreas = {
+        visitCA: 0
+    };
 
-        if (value !== "" && Number(value) < 0) {
-            $(this).val("");
-            $(this).trigger("change");
+
+    // OFFICE MULTIPLIERS
+
+    function getOfficeMultiplier(type) {
+
+        if (type === "carpet") {
+            return 1;
         }
 
-    });
+        if (type === "builtup") {
+            let value = parseFloat($("#officeBuiltupMultiplier").val());
+
+            return Number.isFinite(value) && value > 0 ? value : 0;
+        }
+
+        if (type === "superbuiltup") {
+            let value = parseFloat($("#officeSuperbuiltupMultiplier").val());
+
+            return Number.isFinite(value) && value > 0 ? value : 0;
+        }
+
+        return 1;
+    }
+
+
+    // 1 AND 2. OFFICE DOCUMENTED AREA
+    // Input is Document CA.
+    // BUA = CA * BUA Multiplier
+    // SBUA = CA * SBUA Multiplier
+
+    function calculateOfficeDocumentArea() {
+
+        let enteredArea = parseFloat($("#officeDocArea").val()) || 0;
+
+        let unit = $("#officeDocUnit").val();
+
+        let ca = convertToSqFt(enteredArea, unit);
+
+        let bua = ca * getOfficeMultiplier("builtup");
+
+        let sbua = ca * getOfficeMultiplier("superbuiltup");
+
+        officeDocumentAreas.docCA = ca;
+        officeDocumentAreas.docBUA = bua;
+        officeDocumentAreas.docSBUA = sbua;
+
+        $("#officeDocCA").text(formatNumber(ca));
+
+        $("#officeDocBUA").text(formatNumber(bua));
+
+        $("#officeDocSBUA").text(formatNumber(sbua));
+    }
+
+
+    // 3. OFFICE VISITED AREA
+    // Visited Area calculates CA only.
+
+    function calculateOfficeVisitedArea() {
+
+        let enteredArea = parseFloat($("#officeVisitArea").val()) || 0;
+
+        officeVisitedAreas.visitCA = enteredArea;
+
+        $("#officeVisitCA").text(formatNumber(enteredArea));
+    }
+
+
+    // OFFICE EVENTS - SECTIONS 1, 2 AND 3 ONLY
+
+    $("#officeDocArea, #officeDocUnit").on(
+        "input change",
+        calculateOfficeDocumentArea
+    );
+
+    $("#officeVisitArea").on(
+        "input change",
+        calculateOfficeVisitedArea
+    );
+
+    $("#officeBuiltupMultiplier, #officeSuperbuiltupMultiplier").on(
+        "input change",
+        calculateOfficeDocumentArea
+    );
+
+
+    // INITIAL OFFICE CALCULATIONS
+
+    calculateOfficeDocumentArea();
+
+    calculateOfficeVisitedArea();
 
 
     // =========================================
@@ -513,12 +603,15 @@ $(document).ready(function () {
     // =========================================
 
     calculateDocumentGross();
+
     calculateDocumentNet();
+
     calculateVisitNet();
 
     calculateEnquiryRate();
 
     calculateDocumentedArea();
+
     calculateVisitedArea();
 
     calculateConstructionCost();
@@ -527,10 +620,14 @@ $(document).ready(function () {
 
     calculateFinalResidentialValuation();
 
-    // Initially no Inquiry option is selected
+
+    // Initially no Residential Inquiry option is selected
+
     $("#inquiryOption").val("").trigger("change");
 
-    // Default property type
+
+    // Default Property Type
+
     $("#propertyType").val("land").trigger("change");
 
 });

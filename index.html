@@ -24,14 +24,11 @@
         <select id="propertyType">
             <option value="land">Land</option>
             <option value="residential">Residential Bungalow</option>
+            <option value="office">Office</option>
         </select>
     </section>
 
-
-    <!-- ===================================== -->
     <!-- LAND CALCULATOR -->
-    <!-- ===================================== -->
-
     <div id="landCalculatorSection">
 
         <section class="section-card">
@@ -58,7 +55,6 @@
             </div>
         </section>
 
-
         <section class="section-card">
             <h2>2. Visit Area</h2>
 
@@ -72,7 +68,6 @@
                 <p>Converted Area: <strong><span id="visitNetResult">0.00</span> Sq. Ft.</strong></p>
             </div>
         </section>
-
 
         <section class="section-card">
             <h2>3. Enquiry Rate</h2>
@@ -91,7 +86,6 @@
                 <strong>₹ <span id="convertedEnquiryRate">0.00</span> / Sq. Ft.</strong>
             </p>
         </section>
-
 
         <section class="section-card">
             <h2>4. Final Land Valuation</h2>
@@ -123,13 +117,8 @@
 
     </div>
 
-
-    <!-- ===================================== -->
     <!-- RESIDENTIAL BUNGALOW -->
-    <!-- ===================================== -->
-
     <div id="residentialSection" style="display:none;">
-
 
         <!-- 1. MULTIPLIERS -->
         <section class="section-card">
@@ -150,7 +139,6 @@
                 <input type="number" id="superbuiltupMultiplier" value="1.5" min="0" step="any">
             </div>
         </section>
-
 
         <!-- 2. DOCUMENTED AREA -->
         <section class="section-card">
@@ -192,7 +180,6 @@
             </div>
         </section>
 
-
         <!-- 3. VISITED AREA -->
         <section class="section-card">
             <h2>3. Visited Area</h2>
@@ -229,7 +216,6 @@
                 <strong><span id="visitSBUAResult">0.00</span> Sq. Ft.</strong>
             </div>
         </section>
-
 
         <!-- 4. CONSTRUCTION COST -->
         <section class="section-card">
@@ -269,15 +255,12 @@
             <h2>₹ <span id="constructionValuation">0.00</span></h2>
         </section>
 
-
         <!-- 5. INQUIRY -->
         <section class="section-card">
             <h2>5. Inquiry</h2>
 
-            <!-- INQUIRY OPTION DROPDOWN -->
             <div class="form-group">
                 <label for="inquiryOption">Select Inquiry Option</label>
-
                 <select id="inquiryOption">
                     <option value="">Select Inquiry Option</option>
                     <option value="option1">Option 1 - Unit Value</option>
@@ -285,10 +268,7 @@
                 </select>
             </div>
 
-
-            <!-- OPTION 1 -->
             <div id="inquiryOption1" style="display:none;">
-
                 <h3>Option 1: Unit Value</h3>
 
                 <div class="form-group">
@@ -313,13 +293,9 @@
                 <h2>₹ <span id="inquiryLandAmount">0.00</span></h2>
 
                 <p>Land Rate Amount = Unit Value − Construction Valuation</p>
-
             </div>
 
-
-            <!-- OPTION 2 -->
             <div id="inquiryOption2" style="display:none;">
-
                 <h3>Option 2: Land Rate</h3>
 
                 <div class="form-group">
@@ -357,20 +333,15 @@
                 <h2>₹ <span id="inquiryLandValue">0.00</span></h2>
 
                 <p>Land Value = Selected Area × Land Rate</p>
-
             </div>
 
-
-            <!-- SELECTED INQUIRY VALUE -->
             <hr>
 
             <div class="result-row">
                 <span>Selected Inquiry Value</span>
                 <strong>₹ <span id="selectedInquiryValue">0.00</span></strong>
             </div>
-
         </section>
-
 
         <!-- 6. AMENITIES -->
         <section class="section-card">
@@ -382,7 +353,6 @@
                     placeholder="Enter amenities amount">
             </div>
         </section>
-
 
         <!-- 7. FINAL VALUATION -->
         <section class="section-card">
@@ -407,6 +377,76 @@
 
             <h2>Total Residential Valuation</h2>
             <h1>₹ <span id="totalResidentialValuation">0.00</span></h1>
+        </section>
+
+    </div>
+
+    <!-- OFFICE CALCULATOR -->
+    <div id="officeSection" style="display:none;">
+
+        <!-- 1. MULTIPLIERS -->
+        <section class="section-card">
+            <h2>1. Multipliers</h2>
+
+            <div class="form-group">
+                <label>Carpet Area (CA)</label>
+                <input type="number" id="officeCarpetMultiplier" value="1" readonly>
+            </div>
+
+            <div class="form-group">
+                <label>Built-up Area (BUA)</label>
+                <input type="number" id="officeBuiltupMultiplier" value="1.2" min="0" step="any">
+            </div>
+
+            <div class="form-group">
+                <label>Super Built-up Area (SBUA)</label>
+                <input type="number" id="officeSuperbuiltupMultiplier" value="1.5" min="0" step="any">
+            </div>
+        </section>
+
+        <!-- 2. DOCUMENTED AREA -->
+        <section class="section-card">
+            <h2>2. Documented Area</h2>
+
+            <div class="form-group">
+                <label>Document Area (CA)</label>
+                <div class="input-row">
+                    <input type="number" id="officeDocArea" min="0" step="any"
+                        placeholder="Enter document CA">
+                    <select id="officeDocUnit" class="unit-select"></select>
+                </div>
+            </div>
+
+            <div class="result-row">
+                <span>Document CA</span>
+                <strong><span id="officeDocCA">0.00</span> Sq. Ft.</strong>
+            </div>
+
+            <div class="result-row">
+                <span>Document BUA</span>
+                <strong><span id="officeDocBUA">0.00</span> Sq. Ft.</strong>
+            </div>
+
+            <div class="result-row">
+                <span>Document SBUA</span>
+                <strong><span id="officeDocSBUA">0.00</span> Sq. Ft.</strong>
+            </div>
+        </section>
+
+        <!-- 3. VISITED AREA -->
+        <section class="section-card">
+            <h2>3. Visited Area</h2>
+
+            <div class="form-group">
+                <label>Visited Area (CA) - Sq. Ft.</label>
+                <input type="number" id="officeVisitArea" min="0" step="any"
+                    placeholder="Enter visited CA">
+            </div>
+
+            <div class="result-row">
+                <span>Visited CA</span>
+                <strong><span id="officeVisitCA">0.00</span> Sq. Ft.</strong>
+            </div>
         </section>
 
     </div>
