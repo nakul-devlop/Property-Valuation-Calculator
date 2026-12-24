@@ -449,6 +449,142 @@
             </div>
         </section>
 
+        <!-- 4. INQUIRY -->
+        <section class="section-card">
+            <h2>4. Inquiry</h2>
+
+            <div class="form-group">
+                <label for="officeInquiryOption">Select Inquiry Option</label>
+                <select id="officeInquiryOption">
+                    <option value="">Select Inquiry Option</option>
+                    <option value="option1">Option 1 - Unit Value</option>
+                    <option value="option2">Option 2 - Sq. Ft. Value</option>
+                </select>
+            </div>
+
+            <div id="officeInquiryOption1" style="display:none;">
+                <h3>Option 1: Unit Value</h3>
+
+                <div class="form-group">
+                    <label for="officeUnitValue">Unit Value (₹)</label>
+                    <input type="number" id="officeUnitValue" min="0" step="any"
+                        placeholder="Enter positive unit value">
+                </div>
+
+                <div class="form-group">
+                    <label for="officeSelectedArea">Select Area (Sq. Ft.)</label>
+                    <select id="officeSelectedArea">
+                        <option value="">Select Area</option>
+                        <option value="docCA">Documented CA</option>
+                        <option value="docBUA">Documented BUA</option>
+                        <option value="docSBUA">Documented SBUA</option>
+                        <option value="visitCA">Visited CA</option>
+                    </select>
+                </div>
+
+                <div class="result-row">
+                    <span>Unit Value</span>
+                    <strong>₹ <span id="officeDisplayUnitValue">0.00</span></strong>
+                </div>
+
+                <div class="result-row">
+                    <span>Selected Area</span>
+                    <strong><span id="officeInquirySelectedArea">0.00</span> Sq. Ft.</strong>
+                </div>
+
+                <hr>
+
+                <h3>Amount</h3>
+                <h2>₹ <span id="officeUnitAmount">0.00</span> / Sq. Ft.</h2>
+
+                <p>Amount = Unit Value ÷ Selected Area</p>
+            </div>
+
+            <div id="officeInquiryOption2" style="display:none;">
+                <h3>Option 2: Sq. Ft. Value</h3>
+
+                <div class="form-group">
+                    <label for="officeSqFtRate">Rate Per Sq. Ft. (₹)</label>
+                    <input type="number" id="officeSqFtRate" min="0" step="any"
+                        placeholder="Enter positive rate per sq. ft.">
+                </div>
+
+                <hr>
+
+                <h3>Amount</h3>
+                <h2>₹ <span id="officeSqFtAmount">0.00</span> / Sq. Ft.</h2>
+            </div>
+
+            <hr>
+
+            <div class="result-row">
+                <span>Selected Inquiry Amount</span>
+                <strong>₹ <span id="officeSelectedInquiryValue">0.00</span> / Sq. Ft.</strong>
+            </div>
+        </section>
+
+        <!-- 5. COST -->
+        <section class="section-card">
+            <h2>5. Cost</h2>
+
+            <div class="form-group">
+                <label for="officeCostSelectedArea">Select Area</label>
+                <select id="officeCostSelectedArea">
+                    <option value="">Select Area</option>
+                    <option value="docCA">Document CA</option>
+                    <option value="docBUA">Document BUA</option>
+                    <option value="docSBUA">Document SBUA</option>
+                    <option value="visitCA">Visited CA</option>
+                </select>
+            </div>
+
+            <div class="result-row">
+                <span>Selected Area</span>
+                <strong><span id="officeCostAreaResult">0.00</span> Sq. Ft.</strong>
+            </div>
+
+            <div class="result-row">
+                <span>Inquiry Amount</span>
+                <strong>₹ <span id="officeCostRateResult">0.00</span> / Sq. Ft.</strong>
+            </div>
+
+            <hr>
+
+            <h3>Cost</h3>
+            <h2>₹ <span id="officeCostValuation">0.00</span></h2>
+        </section>
+
+        <!-- 6. AMENITIES -->
+        <section class="section-card">
+            <h2>6. Amenities</h2>
+
+            <div class="form-group">
+                <label for="officeAmenitiesAmount">Amenities Amount (₹)</label>
+                <input type="number" id="officeAmenitiesAmount" min="0" step="any"
+                    placeholder="Enter positive amenities amount">
+            </div>
+        </section>
+
+        <!-- 7. FINAL VALUATION -->
+        <section class="section-card">
+            <h2>7. Final Valuation</h2>
+
+            <div class="result-row">
+                <span>Cost</span>
+                <strong>₹ <span id="officeFinalCostValue">0.00</span></strong>
+            </div>
+
+            <div class="result-row">
+                <span>Amenities</span>
+                <strong>₹ <span id="officeFinalAmenitiesValue">0.00</span></strong>
+            </div>
+
+            <hr>
+
+            <h2>Final Office Valuation</h2>
+            <h1>₹ <span id="officeTotalValuation">0.00</span></h1>
+        </section>
+
     </div>
 
 </div>

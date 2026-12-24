@@ -506,6 +506,10 @@ $(document).ready(function () {
         visitCA: 0
     };
 
+    let officeInquiryAmount = 0;
+
+    let officeCostValue = 0;
+
 
     // OFFICE MULTIPLIERS
 
@@ -557,6 +561,8 @@ $(document).ready(function () {
         $("#officeDocBUA").text(formatNumber(bua));
 
         $("#officeDocSBUA").text(formatNumber(sbua));
+
+        calculateOfficeInquiry();
     }
 
 
@@ -570,10 +576,125 @@ $(document).ready(function () {
         officeVisitedAreas.visitCA = enteredArea;
 
         $("#officeVisitCA").text(formatNumber(enteredArea));
+
+        calculateOfficeInquiry();
     }
 
 
-    // OFFICE EVENTS - SECTIONS 1, 2 AND 3 ONLY
+    // 4. OFFICE INQUIRY
+
+    function getSelectedOfficeArea(selectedArea) {
+
+        if (officeDocumentAreas[selectedArea] !== undefined) {
+            return officeDocumentAreas[selectedArea];
+        }
+
+        if (officeVisitedAreas[selectedArea] !== undefined) {
+            return officeVisitedAreas[selectedArea];
+        }
+
+        return 0;
+    }
+
+    function getPositiveOfficeNumber(selector) {
+
+        let value = parseFloat($(selector).val());
+
+        return Number.isFinite(value) && value > 0 ? value : 0;
+    }
+
+    function calculateOfficeInquiryOption1() {
+
+        let unitValue = getPositiveOfficeNumber("#officeUnitValue");
+
+        let selectedArea = $("#officeSelectedArea").val();
+
+        let area = getSelectedOfficeArea(selectedArea);
+
+        let amount = area > 0 ? unitValue / area : 0;
+
+        $("#officeDisplayUnitValue").text(formatNumber(unitValue));
+
+        $("#officeInquirySelectedArea").text(formatNumber(area));
+
+        $("#officeUnitAmount").text(formatNumber(amount));
+
+        return amount;
+    }
+
+    function calculateOfficeInquiryOption2() {
+
+        let ratePerSqFt = getPositiveOfficeNumber("#officeSqFtRate");
+
+        $("#officeSqFtAmount").text(formatNumber(ratePerSqFt));
+
+        return ratePerSqFt;
+    }
+
+    function calculateOfficeInquiry() {
+
+        let option1Value = calculateOfficeInquiryOption1();
+
+        let option2Value = calculateOfficeInquiryOption2();
+
+        let selectedOption = $("#officeInquiryOption").val();
+
+        let selectedValue = 0;
+
+        if (selectedOption === "option1") {
+            selectedValue = option1Value;
+        }
+        else if (selectedOption === "option2") {
+            selectedValue = option2Value;
+        }
+
+        officeInquiryAmount = selectedValue;
+
+        $("#officeSelectedInquiryValue").text(formatNumber(selectedValue));
+
+        calculateOfficeCost();
+    }
+
+
+    // 5. OFFICE COST
+
+    function calculateOfficeCost() {
+
+        let selectedArea = $("#officeCostSelectedArea").val();
+
+        let area = getSelectedOfficeArea(selectedArea);
+
+        let cost = area * officeInquiryAmount;
+
+        officeCostValue = cost;
+
+        $("#officeCostAreaResult").text(formatNumber(area));
+
+        $("#officeCostRateResult").text(formatNumber(officeInquiryAmount));
+
+        $("#officeCostValuation").text(formatNumber(cost));
+
+        calculateOfficeFinalValuation();
+    }
+
+
+    // 6 AND 7. OFFICE AMENITIES & FINAL VALUATION
+
+    function calculateOfficeFinalValuation() {
+
+        let amenities = getPositiveOfficeNumber("#officeAmenitiesAmount");
+
+        let total = officeCostValue + amenities;
+
+        $("#officeFinalCostValue").text(formatNumber(officeCostValue));
+
+        $("#officeFinalAmenitiesValue").text(formatNumber(amenities));
+
+        $("#officeTotalValuation").text(formatNumber(total));
+    }
+
+
+    // OFFICE EVENTS
 
     $("#officeDocArea, #officeDocUnit").on(
         "input change",
@@ -590,12 +711,46 @@ $(document).ready(function () {
         calculateOfficeDocumentArea
     );
 
+    $("#officeInquiryOption").on("change", function () {
+
+        let selectedOption = $(this).val();
+
+        $("#officeInquiryOption1").hide();
+        $("#officeInquiryOption2").hide();
+
+        if (selectedOption === "option1") {
+            $("#officeInquiryOption1").show();
+        }
+        else if (selectedOption === "option2") {
+            $("#officeInquiryOption2").show();
+        }
+
+        calculateOfficeInquiry();
+    });
+
+    $("#officeUnitValue").on("input change", calculateOfficeInquiry);
+
+    $("#officeSqFtRate, #officeSelectedArea").on(
+        "input change",
+        calculateOfficeInquiry
+    );
+
+    $("#officeCostSelectedArea").on("change", calculateOfficeCost);
+
+    $("#officeAmenitiesAmount").on("input change", calculateOfficeFinalValuation);
+
 
     // INITIAL OFFICE CALCULATIONS
 
     calculateOfficeDocumentArea();
 
     calculateOfficeVisitedArea();
+
+    $("#officeInquiryOption").val("").trigger("change");
+
+    calculateOfficeCost();
+
+    calculateOfficeFinalValuation();
 
 
     // =========================================
